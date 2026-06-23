@@ -187,30 +187,53 @@ export class TextReveal {
       let endScrollPos = Math.min(elementBottom, maxScroll);
       if (endScrollPos <= startScrollPos) endScrollPos = startScrollPos + 1;
 
-      // Read data attributes:
+      // Read timing attributes:
       // - data-start: when animation begins (scroll progress)
+      // - data-fill: reveal window size (legacy behavior)
       // - data-fill-start: fill amount at animation start
-      // Read data attributes:
-      // - data-start: when animation begins (scroll progress)
-      // - data-fill-start: fill amount at animation start
+      // - data-fill-end-scroll / data-fill-end: scroll progress where reveal is complete
       const startAttr = paragraph.getAttribute('data-start');
       const fillAttr = paragraph.getAttribute('data-fill');
       const fillStartAttr = paragraph.getAttribute('data-fill-start');
+      const fillEndScrollAttr = paragraph.getAttribute('data-fill-end-scroll');
+      const fillEndAttr = paragraph.getAttribute('data-fill-end');
 
       const start = startAttr !== null ? parseFloat(startAttr) : 0.1;
       const fill = fillAttr !== null ? parseFloat(fillAttr) : 0.4;
 
       let fillStart = fillStartAttr !== null ? parseFloat(fillStartAttr) : 0;
+      const endAttrValue = fillEndScrollAttr ?? fillEndAttr;
+      let fillEndScroll = endAttrValue !== null ? parseFloat(endAttrValue) : 1;
+
       if (!Number.isFinite(fillStart)) fillStart = 0;
+      if (!Number.isFinite(fillEndScroll)) fillEndScroll = 1;
       fillStart = Math.max(0, Math.min(1, fillStart));
+      fillEndScroll = Math.max(0, Math.min(1, fillEndScroll));
 
       let scrollProgress = (scrollY - startScrollPos) / (endScrollPos - startScrollPos);
       let progress = 0;
 
-      // Default/modern behavior: progress is based on start, fill, and fillStart only.
-      progress = (scrollProgress - start) / fill;
-      if (progress < fillStart) progress = fillStart;
-      if (progress > 1) progress = 1;
+      // Use legacy start/fill behavior unless explicit end attributes are present.
+      if (fillStartAttr === null && fillEndScrollAttr === null && fillEndAttr === null) {
+        progress = (scrollProgress - start) / fill;
+        if (progress < fillStart) progress = fillStart;
+        if (progress > 1) progress = 1;
+      } else {
+        const end = Math.max(start + 0.001, fillEndScroll);
+
+        if (scrollProgress <= start) {
+          progress = fillStart;
+        } else if (scrollProgress >= end) {
+          progress = 1;
+        } else {
+          const normalized = (scrollProgress - start) / (end - start);
+          progress = fillStart + normalized * (1 - fillStart);
+        }
+
+        if (data.currentProgress !== undefined && data.currentProgress < fillStart) {
+          data.currentProgress = fillStart;
+        }
+      }
 
       progress = Math.max(0, Math.min(1, progress));
       data.targetProgress = progress;

@@ -36,6 +36,10 @@ To add a text reveal effect to your page, use the following HTML structure:
 - `data-start`: (Optional) Percentage (0–1) of scroll before reveal starts (controls the animation start percentage). Default is `0.1` (10%).
 - `data-fill`: (Optional) Percentage (0–1) of scroll over which the reveal completes. Default is `0.4` (40%).
 - `data-fill-start`: (Optional) Initial fill percentage when the animation starts (e.g., `0.25` means 25% revealed at start).
+- `data-fill-end-scroll`: (Optional) Scroll progress (0–1) where reveal reaches 100%. If set, reveal runs from `data-start` to this value.
+- `data-fill-end`: (Optional) Alias for `data-fill-end-scroll`.
+
+If `data-fill-end-scroll`/`data-fill-end` is provided, reveal timing is based on `data-start` -> `data-fill-end-scroll` (or `data-fill-end`) with optional `data-fill-start`. If not provided, the legacy `data-start` + `data-fill` behavior is used.
 
 ### Examples
 
@@ -57,6 +61,13 @@ Start partially filled:
 ```html
 <p class="text-reveal" data-revealed="#fff" data-unrevealed="#888" data-highlight="#FFD600" data-fill-start="0.25" data-fill="0.5">
    At animation start this is already <span>25%</span> filled, and it reaches full fill after <span>50%</span> more scroll progress.
+</p>
+```
+
+Use explicit reveal end point:
+```html
+<p class="text-reveal" data-revealed="#fff" data-unrevealed="#888" data-highlight="#FFD600" data-start="0.2" data-fill-start="0.25" data-fill-end-scroll="0.7">
+   This reveal starts at <span>20%</span>, begins at <span>25%</span> fill, and reaches full reveal at <span>70%</span> scroll progress.
 </p>
 ```
 
